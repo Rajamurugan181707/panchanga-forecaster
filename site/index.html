@@ -105,11 +105,12 @@ button.tab[aria-pressed="true"] { color:#06121C !important; }
   future. It then measures and forecasts the effect on <b>real government mandi prices</b> from 3 states.</p>
   <div class="stats" id="stats"></div>
   <nav class="jump">
-    <a href="#real">Real-data findings</a><a href="#lookup">Pick a date</a><a href="#pressure">2026–27 price calendar</a>
+    <a href="#real">Real-data findings</a><a href="#soon">Next 14 days</a><a href="#lookup">Pick a date</a><a href="#pressure">2026–30 price calendar</a>
     <a href="#backtest">7-day forecast test</a><a href="#how">How it works</a><a href="#download">Downloads</a><a href="#appendix">Appendix</a>
   </nav>
 </div></header>
 
+<noscript><div class="wrap"><p class="honest">This page needs JavaScript to draw its tables and charts. Everything runs in your browser.</p></div></noscript>
 <main class="wrap">
 
 <section id="real">
@@ -146,15 +147,27 @@ button.tab[aria-pressed="true"] { color:#06121C !important; }
   </div>
 </section>
 
+<section id="soon">
+  <h2>The next 14 days</h2>
+  <p>The panchangam and expected price pressure for the coming two weeks, starting from today's date on your device.
+  Pressure uses only the effects measured on real prices.</p>
+  <div class="card">
+    <div class="hd"><span class="t">Coming up</span><span class="hint" id="soonHint"></span></div>
+    <div class="bd scroll"><table id="soonTable"></table></div>
+    <div class="note" id="soonNote"></div>
+  </div>
+</section>
+
 <section id="lookup">
   <h2>Pick a date</h2>
-  <p>Choose any day from 2024 to 2027. The panchangam is computed from astronomy, not copied from a printed calendar.
+  <p>Choose any day from 2024 to 2030. The panchangam is computed from astronomy, not copied from a printed calendar.
   The price pressure uses only the effects measured on real prices. Where a real price was recorded that day, it is shown too.</p>
   <div class="card">
     <div class="hd"><span class="t">Panchangam + price pressure for one day</span><span class="hint">Chennai sunrise · Lahiri ayanamsa</span></div>
     <div class="bd">
-      <div class="ctl"><label for="d">Date</label><input type="date" id="d" min="2024-01-01" max="2027-12-31" value="2026-11-07">
-        <button class="tab" id="nextP" aria-pressed="false">Next high-pressure day →</button></div>
+      <div class="ctl"><label for="d">Date</label><input type="date" id="d" min="2024-01-01" max="2030-12-31" value="2026-11-07">
+        <button class="tab" id="nextP" aria-pressed="false">Next high-pressure day →</button>
+        <button class="tab" id="share" aria-pressed="false">Copy link to this date</button></div>
       <div class="day" id="dayout"></div>
     </div>
     <div class="note" id="daynote"></div>
@@ -162,7 +175,7 @@ button.tab[aria-pressed="true"] { color:#06121C !important; }
 </section>
 
 <section id="pressure">
-  <h2>2026–27 price-pressure calendar</h2>
+  <h2>2026–30 price-pressure calendar</h2>
   <p>This shows how far above its normal level the flower price is expected to be on each day, using only the
   effects that were statistically significant on real prices (table below). An earlier calendar-only model tried to
   forecast the price <em>level</em> years ahead. It failed on real data (175% error on 2023–25), so it was dropped.
@@ -172,12 +185,16 @@ button.tab[aria-pressed="true"] { color:#06121C !important; }
     <div class="bd"><svg class="chart" id="pcChart" viewBox="0 0 900 300" role="img" aria-label="Price pressure chart"></svg>
       <div class="scroll" style="margin-top:12px"><table id="pcList"></table></div></div>
     <div class="note">Each bar is the sum of the measured effects that apply to that day. For example, a festival eve that is also
-      Amavasai gets both. Days with no bar are expected to trade at their normal level.</div>
+      Amavasai gets both. Days with no bar are expected to trade at their normal level. Orange bars are +15% or more.
+      <div class="ctl" style="margin-top:10px"><button class="tab" id="ics" aria-pressed="false">Download these days as a calendar file (.ics)</button>
+      <span id="icsMsg"></span></div>
+      The file opens in Google Calendar, Apple Calendar or Outlook. It is made in your browser; nothing is sent anywhere.</div>
   </div>
   <div class="card">
     <div class="hd"><span class="t">Measured effects (all 3 series pooled)</span><span class="hint">OLS on deviation from local level · robust SE</span></div>
     <div class="bd scroll"><table id="effTable"></table></div>
-    <div class="note">Only effects with p &lt; 0.05 ("used") feed the calendar. The others are shown so you can see what was tested.</div>
+    <div class="note">Only effects with p &lt; 0.05 ("used") feed the calendar. The others are shown so you can see what was tested.
+      <span id="fdrNote"></span></div>
   </div>
 </section>
 
@@ -260,7 +277,7 @@ python predict.py 2026-11-07</pre>
   <p style="margin-top:14px"><a href="downloads/jasmine_synthetic.csv" download>Download the simulated price series (CSV)</a></p>
 </section>
 </main>
-<footer><div class="wrap">Panchanga-Aware Forecaster · calendar engine and models built 2026 · price data: Agmarknet (Government of India) via CEDA, Ashoka University</div></footer>
+<footer><div class="wrap">Panchanga-Aware Forecaster v1.1 · calendar engine and models built 2026 · price data: Agmarknet (Government of India) via CEDA, Ashoka University</div></footer>
 
 <script>
 const TITHI=["Prathamai","Dvitiyai","Tritiyai","Chaturthi","Panchami","Shashti","Saptami","Ashtami","Navami","Dasami","Ekadasi","Dvadasi","Trayodasi","Chaturdasi"];
@@ -269,7 +286,7 @@ const fmt=n=>"Rs "+Math.round(n).toLocaleString("en-IN");
 const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
 const pv=p=>p<0.001?"&lt;0.001":p.toFixed(3);
 const SER=["tamilnadu_jasmine","kerala_jasmine","karnataka_rose"];
-let D,R;
+let D,R,PC={y:"2026",m:0};
 
 Promise.all([fetch("data.json").then(r=>r.json()),fetch("real.json").then(r=>r.json())])
   .then(([d,r])=>{D=d;R=r;init();})
@@ -283,8 +300,18 @@ function bk(s,flag,kind){ return R.breakdown[s].find(x=>x.flag===flag&&x.kind===
 function init(){
   D.calIdx={}; D.calendar.rows.forEach((r,i)=>D.calIdx[r[0]]=i);
   D.upIdx={}; D.uplift.dates.forEach((x,i)=>D.upIdx[x]=i);
-  stats(); realSection(); lookup(); effTable(); valTable();
-  selectors("pcCtl",["2026","2027"],true,(y,m)=>drawPressure(y,m),"2026",0);
+  const hd=(location.hash.match(/date=(\d{4}-\d{2}-\d{2})/)||[])[1];
+  if(hd && D.calIdx[hd]!==undefined) document.getElementById("d").value=hd;
+  stats(); realSection(); soon(); lookup(); D.ready=true; effTable(); valTable();
+  const thisYear=String(new Date().getFullYear()), pcYears=["2026","2027","2028","2029","2030"];
+  selectors("pcCtl",pcYears,true,(y,m)=>{PC={y,m};drawPressure(y,m);},pcYears.includes(thisYear)?thisYear:"2026",0);
+  document.getElementById("ics").addEventListener("click",downloadIcs);
+  document.getElementById("share").addEventListener("click",()=>{
+    const url=location.href.split("#")[0]+"#date="+document.getElementById("d").value;
+    const done=()=>{document.getElementById("daynote").textContent="Link copied: "+url;};
+    if(navigator.clipboard) navigator.clipboard.writeText(url).then(done,()=>{document.getElementById("daynote").textContent="Copy this link: "+url;});
+    else document.getElementById("daynote").textContent="Copy this link: "+url;
+  });
   btSelectors();
   selectors("rhCtl",["3-day","7-day"],false,h=>realFc(parseInt(h)),"7-day");
   selectors("hCtl",["1-day","3-day","7-day"],false,h=>simTable(parseInt(h)),"3-day");
@@ -292,7 +319,7 @@ function init(){
   document.getElementById("nextP").addEventListener("click",()=>{
     const el=document.getElementById("d"); let i=D.upIdx[el.value]; if(i===undefined) i=-1;
     for(let j=i+1;j<D.uplift.dates.length;j++){ if(D.uplift.pct[j]>=15){ el.value=D.uplift.dates[j]; lookup(); return; } }
-    document.getElementById("daynote").textContent="No more high-pressure days before the end of 2027.";
+    document.getElementById("daynote").textContent="No more high-pressure days before the end of 2030.";
   });
 }
 
@@ -355,7 +382,8 @@ function realFc(h){
 
 function lookup(){
   const v=document.getElementById("d").value, i=D.calIdx[v], out=document.getElementById("dayout"), note=document.getElementById("daynote");
-  if(i===undefined){ out.innerHTML=""; note.textContent="Pick a date between 1 January 2024 and 31 December 2027."; return; }
+  if(i===undefined){ out.innerHTML=""; note.textContent="Pick a date between 1 January 2024 and 31 December 2030."; return; }
+  if(D.ready) history.replaceState(null,"","#date="+v);
   const [date,t,nak,tm,lm,mu,mpi,fest]=D.calendar.rows[i];
   const dt=new Date(date+"T00:00:00");
   const ui=D.upIdx[date], up=D.uplift.pct[ui], why=D.uplift.why[ui];
@@ -422,8 +450,49 @@ function drawPressure(year,month){
 }
 
 function effTable(){
-  document.getElementById("effTable").innerHTML="<tr><th>Day type</th><th>Effect</th><th>95% interval</th><th>p-value</th><th>Days seen</th><th>Used</th></tr>"+
-    D.effects.map(e=>`<tr><td>${e.day}</td><td>${pct(e.pct)}</td><td>${pct(e.lo)} to ${pct(e.hi)}</td><td>${pv(e.p)}</td><td>${e.n}</td><td>${e.used?"<b>yes</b>":"no"}</td></tr>`).join("");
+  const hasQ=D.effects.every(e=>typeof e.q==="number");
+  document.getElementById("effTable").innerHTML="<tr><th>Day type</th><th>Effect</th><th>95% interval</th><th>p-value</th>"+(hasQ?"<th>q-value (BH)</th>":"")+"<th>Days seen</th><th>Used</th>"+(hasQ?"<th>Survives correction</th>":"")+"</tr>"+
+    D.effects.map(e=>`<tr><td>${e.day}</td><td>${pct(e.pct)}</td><td>${pct(e.lo)} to ${pct(e.hi)}</td><td>${pv(e.p)}</td>${hasQ?`<td>${pv(e.q)}</td>`:""}<td>${e.n}</td><td>${e.used?"<b>yes</b>":"no"}</td>${hasQ?`<td>${e.survives_fdr?"<b>yes</b>":"no"}</td>`:""}</tr>`).join("");
+  if(hasQ){ const u=D.effects.filter(e=>e.used), s=u.filter(e=>e.survives_fdr);
+    document.getElementById("fdrNote").innerHTML=`Because ${D.effects.length} day types were tested at once, some p &lt; 0.05 results could be luck.
+      The Benjamini–Hochberg correction (q-value) controls that: <b>${s.length} of the ${u.length} used effects</b> still pass at q &lt; 0.05`+
+      (s.length<u.length?` (${u.filter(e=>!e.survives_fdr).map(e=>e.day).join(", ")} do not, so treat them as weaker evidence).`:".");
+  }
+}
+
+function soon(){
+  const today=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const start=iso(today), i0=D.calIdx[start], tbl=document.getElementById("soonTable"), note=document.getElementById("soonNote");
+  document.getElementById("soonHint").textContent="from "+today.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+  if(i0===undefined){ tbl.innerHTML=""; note.textContent="Today's date is outside 2024–2030, so this view is empty. Use Pick a date below."; return; }
+  const lunarDays=["Pournami","Amavasai","Pradosham","Ekadasi"]; let rows="", hiN=0;
+  for(let i=i0;i<Math.min(i0+14,D.calendar.rows.length);i++){
+    const [date,t,nak,tm,lm,mu,mpi,fest]=D.calendar.rows[i], ui=D.upIdx[date], up=D.uplift.pct[ui], why=D.uplift.why[ui];
+    const dt=new Date(date+"T00:00:00"), f=fest.filter(x=>!lunarDays.includes(x)), l=fest.filter(x=>lunarDays.includes(x));
+    if(up>=15) hiN++;
+    rows+=`<tr${up>=15?' class="ours"':""}><td><a href="#date=${date}" data-d="${date}">${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</a></td><td>${tithiName(t)}</td><td>${nak}</td><td style="text-align:left">${f.concat(l).join(", ")||"–"}</td><td>${up>0?pct(up):"Normal"}</td><td style="text-align:left">${up>0?why.join(" + "):""}</td></tr>`;
+  }
+  tbl.innerHTML="<tr><th>Date</th><th>Tithi</th><th>Nakshatra</th><th style=\"text-align:left\">Festival / lunar day</th><th>Price pressure</th><th style=\"text-align:left\">Why</th></tr>"+rows;
+  tbl.querySelectorAll("a[data-d]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("d").value=a.dataset.d;lookup();document.getElementById("lookup").scrollIntoView({behavior:"smooth"});}));
+  note.innerHTML=hiN?`<b>${hiN} high-pressure day${hiN>1?"s":""}</b> (+15% or more, bold rows) in the next two weeks. Click a date for its full panchangam.`
+    :"No high-pressure days in the next two weeks. Click a date for its full panchangam.";
+}
+
+function downloadIcs(){
+  const U=D.uplift, idx=sliceDates(U.dates,PC.y,PC.m).filter(i=>U.pct[i]>0), msg=document.getElementById("icsMsg");
+  if(!idx.length){ msg.textContent="No special days in this period."; return; }
+  const esc=t=>t.replace(/[\\;,]/g,m=>"\\"+m), stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Panchanga-Aware Forecaster//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Flower price pressure"];
+  idx.forEach(i=>{ const d=U.dates[i].replace(/-/g,""), n=new Date(U.dates[i]+"T00:00:00"); n.setDate(n.getDate()+1);
+    const e=n.getFullYear()+String(n.getMonth()+1).padStart(2,"0")+String(n.getDate()).padStart(2,"0");
+    lines.push("BEGIN:VEVENT","UID:paf-"+d+"@panchanga-forecaster","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+e,
+      "SUMMARY:"+esc("Flower prices "+pct(U.pct[i])+" above normal"),
+      "DESCRIPTION:"+esc(U.why[i].join(" + ")+". Measured on real Agmarknet prices. Expected, not guaranteed."),"TRANSP:TRANSPARENT","END:VEVENT"); });
+  lines.push("END:VCALENDAR");
+  const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/calendar"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=`flower-price-pressure-${PC.y}${PC.m?"-"+String(PC.m).padStart(2,"0"):""}.ics`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  msg.textContent=`${idx.length} days saved.`;
 }
 
 function lineChart(svg,dates,series,markers){
