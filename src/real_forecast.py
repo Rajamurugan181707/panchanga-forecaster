@@ -19,6 +19,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from src.features import BLOCKS, calendar_table
+from src.export_site import LAST_YEAR
 from src.real_experiment import backtest, load, supervised
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +55,18 @@ def predict_long(M, cal, dates):
     return {q: np.exp(base + M["models"][q].predict(X)) for q in QS}
 
 
+def bh_qvalues(pvals):
+    """Benjamini-Hochberg adjusted p-values (q-values), same order as the input."""
+    p = np.asarray(pvals, dtype=float)
+    n = len(p)
+    order = np.argsort(p)
+    ranked = p[order] * n / np.arange(1, n + 1)
+    q = np.minimum.accumulate(ranked[::-1])[::-1]
+    out = np.empty(n)
+    out[order] = np.minimum(q, 1.0)
+    return out.tolist()
+
+
 def main():
     os.chdir(ROOT)
     lp = load(SERIES)
@@ -65,7 +78,7 @@ def main():
     #  175 % error. So the site shows measured uplift, not a level forecast.)
     import statsmodels.api as sm
     from src.pressure import day_flags
-    full = pd.date_range("2009-01-01", "2027-12-31")
+    full = pd.date_range("2009-01-01", f"{LAST_YEAR}-12-31")
     F = day_flags(full)
 
     def local_dev(x):
@@ -85,11 +98,16 @@ def main():
         lo, hi = ols.conf_int().loc[c]
         effects.append(dict(day=c, pct=100 * (np.exp(b) - 1), lo=100 * (np.exp(lo) - 1),
                             hi=100 * (np.exp(hi) - 1), p=p, n=int(X[c].sum()), used=p < 0.05))
+    # Benjamini-Hochberg q-values over every day type tested (multiple-testing check).
+    # The calendar still uses p < 0.05; q < 0.05 marks effects that survive the correction.
+    for e, q in zip(effects, bh_qvalues([e["p"] for e in effects])):
+        e["q"] = q
+        e["survives_fdr"] = bool(q < 0.05)
     effects.sort(key=lambda e: -e["pct"])
     print(pd.DataFrame(effects).round(3).to_string(index=False))
     used = [e for e in effects if e["used"]]
     coef = {e["day"]: float(ols.params[e["day"]]) for e in used}
-    up_idx = pd.date_range("2024-01-01", "2027-12-31")
+    up_idx = pd.date_range("2024-01-01", f"{LAST_YEAR}-12-31")
     U = F.reindex(up_idx)
     up = np.zeros(len(up_idx)); why = [[] for _ in up_idx]
     for c, b in coef.items():
@@ -148,7 +166,7 @@ def main():
     json.dump(data, open("site/data.json", "w"), separators=(",", ":"), allow_nan=False)
     print("short-range 7-day backtest MAPE:", {k: round(v, 1) for k, v in backtest_series["mape"].items()},
           " points:", len(idx))
-    print("uplift 2026-27 max:", max(uplift["pct"][731:]), " days with uplift:", sum(1 for v in uplift["pct"][731:] if v > 0))
+    print("uplift 2026+ max:", max(uplift["pct"][731:]), " days with uplift:", sum(1 for v in uplift["pct"][731:] if v > 0))
 
 
 if __name__ == "__main__":

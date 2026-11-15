@@ -54,6 +54,9 @@ def long_range_models(sim, cal):
     return out, (a, b, lp.index[0])
 
 
+LAST_YEAR = 2030   # last year shown in the date lookup and price-pressure calendar
+
+
 def main():
     os.chdir(ROOT)
     os.makedirs("models", exist_ok=True)
@@ -73,8 +76,8 @@ def main():
     }
 
     # ---- long-range calendar forecast for 2026-27 ----
-    fut = pd.date_range("2015-01-01", "2027-12-31")
-    cal = calendar_table(fut).loc[:"2027-12-31"]
+    fut = pd.date_range("2015-01-01", f"{LAST_YEAR}-12-31")
+    cal = calendar_table(fut).loc[:f"{LAST_YEAR}-12-31"]
     lr, (a, b, t0) = long_range_models(sim, cal)
     f_idx = pd.date_range("2026-01-01", "2027-12-31")
     tf = (f_idx - t0).days.to_numpy() / 365.25
@@ -96,9 +99,9 @@ def main():
                        "target": "log(price) - (a + b*years_since_t0)"},
     }, "models/paf_model.joblib", compress=3)
 
-    # ---- calendar for the lookup tool (2024-2027) ----
-    cidx = pd.date_range("2024-01-01", "2027-12-31")
-    p = panchanga(pd.date_range("2023-12-01", "2028-01-31"))
+    # ---- calendar for the lookup tool (2024-LAST_YEAR) ----
+    cidx = pd.date_range("2024-01-01", f"{LAST_YEAR}-12-31")
+    p = panchanga(pd.date_range("2023-12-01", f"{LAST_YEAR + 1}-01-31"))
     fz = festivals(p)
     p, fz = p.loc[cidx], fz.loc[cidx]
     cc = cal.reindex(cidx)
