@@ -1,0 +1,384 @@
+{
+ "tamilnadu_jasmine": [
+  {
+   "flag": "pournami",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 15,
+   "pct": 4.5,
+   "p": 0.3197
+  },
+  {
+   "flag": "pournami",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 14,
+   "pct": 6.6,
+   "p": 0.2677
+  },
+  {
+   "flag": "amavasai",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 17,
+   "pct": 6.2,
+   "p": 0.1189
+  },
+  {
+   "flag": "amavasai",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 16,
+   "pct": 7.9,
+   "p": 0.2232
+  },
+  {
+   "flag": "pradosham",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 28,
+   "pct": 6.5,
+   "p": 0.064
+  },
+  {
+   "flag": "pradosham",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 29,
+   "pct": 5.0,
+   "p": 0.1914
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 33,
+   "pct": -1.8,
+   "p": 0.262
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 31,
+   "pct": -4.6,
+   "p": 0.0178
+  },
+  {
+   "flag": "aadi_friday",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 7,
+   "pct": 9.6,
+   "p": 0.058
+  },
+  {
+   "flag": "aadi_friday",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 8,
+   "pct": 2.4,
+   "p": 0.7579
+  }
+ ],
+ "kerala_jasmine": [
+  {
+   "flag": "varalakshmi",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 7,
+   "pct": 31.0,
+   "p": 0.0469
+  },
+  {
+   "flag": "pournami",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 16,
+   "pct": 10.3,
+   "p": 0.3213
+  },
+  {
+   "flag": "pournami",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 16,
+   "pct": -7.0,
+   "p": 0.2673
+  },
+  {
+   "flag": "amavasai",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 23,
+   "pct": 11.9,
+   "p": 0.0987
+  },
+  {
+   "flag": "amavasai",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 16,
+   "pct": -5.3,
+   "p": 0.5098
+  },
+  {
+   "flag": "pradosham",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 37,
+   "pct": 1.3,
+   "p": 0.917
+  },
+  {
+   "flag": "pradosham",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 38,
+   "pct": 1.8,
+   "p": 0.7962
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 37,
+   "pct": -8.4,
+   "p": 0.0797
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 34,
+   "pct": 3.9,
+   "p": 0.5673
+  },
+  {
+   "flag": "aadi_friday",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 25,
+   "pct": 13.1,
+   "p": 0.0236
+  }
+ ],
+ "karnataka_rose": [
+  {
+   "flag": "pongal",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 7,
+   "pct": 15.6,
+   "p": 0.4307
+  },
+  {
+   "flag": "pongal",
+   "kind": "eve",
+   "on_holiday_list": true,
+   "n": 5,
+   "pct": 47.1,
+   "p": 0.0831
+  },
+  {
+   "flag": "tamil_new_year",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 6,
+   "pct": 14.4,
+   "p": 0.3054
+  },
+  {
+   "flag": "tamil_new_year",
+   "kind": "eve",
+   "on_holiday_list": true,
+   "n": 6,
+   "pct": -10.4,
+   "p": 0.4319
+  },
+  {
+   "flag": "vinayaka_chaturthi",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 4,
+   "pct": 59.3,
+   "p": 0.0995
+  },
+  {
+   "flag": "ayudha_pooja",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 4,
+   "pct": 21.8,
+   "p": 0.2361
+  },
+  {
+   "flag": "ayudha_pooja",
+   "kind": "eve",
+   "on_holiday_list": true,
+   "n": 3,
+   "pct": 77.2,
+   "p": 0.0596
+  },
+  {
+   "flag": "deepavali",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 4,
+   "pct": 46.3,
+   "p": 0.0329
+  },
+  {
+   "flag": "deepavali",
+   "kind": "eve",
+   "on_holiday_list": true,
+   "n": 7,
+   "pct": 44.1,
+   "p": 0.0145
+  },
+  {
+   "flag": "thai_poosam",
+   "kind": "day",
+   "on_holiday_list": true,
+   "n": 7,
+   "pct": 23.8,
+   "p": 0.0709
+  },
+  {
+   "flag": "thai_poosam",
+   "kind": "eve",
+   "on_holiday_list": true,
+   "n": 4,
+   "pct": 37.5,
+   "p": 0.1568
+  },
+  {
+   "flag": "varalakshmi",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 8,
+   "pct": 37.1,
+   "p": 0.007
+  },
+  {
+   "flag": "varalakshmi",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 5,
+   "pct": 13.2,
+   "p": 0.1999
+  },
+  {
+   "flag": "karthigai_deepam",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 4,
+   "pct": 20.1,
+   "p": 0.2939
+  },
+  {
+   "flag": "karthigai_deepam",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 4,
+   "pct": 7.2,
+   "p": 0.5561
+  },
+  {
+   "flag": "aadi_perukku",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 6,
+   "pct": -12.5,
+   "p": 0.0965
+  },
+  {
+   "flag": "aadi_perukku",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 5,
+   "pct": 37.6,
+   "p": 0.074
+  },
+  {
+   "flag": "pournami",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 67,
+   "pct": -3.2,
+   "p": 0.4156
+  },
+  {
+   "flag": "pournami",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 71,
+   "pct": 8.2,
+   "p": 0.0805
+  },
+  {
+   "flag": "amavasai",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 72,
+   "pct": 12.4,
+   "p": 0.0133
+  },
+  {
+   "flag": "amavasai",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 72,
+   "pct": 16.3,
+   "p": 0.0011
+  },
+  {
+   "flag": "pradosham",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 129,
+   "pct": 7.1,
+   "p": 0.0446
+  },
+  {
+   "flag": "pradosham",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 143,
+   "pct": 1.7,
+   "p": 0.6906
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 125,
+   "pct": 5.7,
+   "p": 0.1144
+  },
+  {
+   "flag": "ekadasi",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 135,
+   "pct": -1.0,
+   "p": 0.6801
+  },
+  {
+   "flag": "aadi_friday",
+   "kind": "day",
+   "on_holiday_list": false,
+   "n": 31,
+   "pct": 17.8,
+   "p": 0.0065
+  },
+  {
+   "flag": "aadi_friday",
+   "kind": "eve",
+   "on_holiday_list": false,
+   "n": 18,
+   "pct": 6.4,
+   "p": 0.4426
+  }
+ ]
+}

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panchanga Price Forecaster</title>
+<meta name="description" content="Festival and lunar-day effects on real South Indian flower prices, with the panchangam computed from Sun and Moon positions.">
+<style>
+:root{
+  --bg:#0A0E13; --bg2:#0F151C; --panel:#141C25; --panel2:#1A242F; --raise:#1F2C39;
+  --line:#25323F; --line2:#35485E;
+  --ink:#FFFFFF; --ink3:#EAF2F8;
+  --azure:#3FA7FF; --amber:#FF9F35; --violet:#B07BFF;
+  --cyan:#26D7C8;  --gold:#F5D33B;  --steel:#4A6076;
+  --disp:"Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",system-ui,sans-serif;
+  --body:Charter,"Bitstream Charter","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 80px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg2)}
+header.top .wrap{padding-top:44px;padding-bottom:34px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.02;margin:10px 0 14px}
+h2{font-size:28px;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+p{max-width:66ch;margin:0 0 14px}
+section{padding-top:52px}
+.lede{font-size:19px}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+nav.jump a{font-family:var(--mono);font-size:12px;text-decoration:none;border:1px solid var(--line2);
+  padding:5px 10px;border-radius:4px;background:var(--raise)}
+nav.jump a:hover{border-color:var(--azure)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px}
+.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.stat .v{font-family:var(--mono);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.stat .u{font-family:var(--mono);font-size:11px}
+.stat.hi{border-color:var(--azure);box-shadow:inset 3px 0 0 var(--azure)}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:18px 0;overflow:hidden}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel2);border-bottom:1px solid var(--line);padding:10px 16px}
+.card .hd .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+.card .hd .hint{font-family:var(--mono);font-size:11px}
+.card .bd{padding:18px 16px}
+.card .note{border-top:1px solid var(--line);background:#ffffff05;padding:10px 16px;font-size:15px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px}
+input[type=date],select{font-family:var(--mono);font-size:14px;background:var(--bg2);color:#fff;
+  border:1px solid var(--line2);border-radius:5px;padding:7px 9px}
+button.tab{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+  background:var(--raise);border:1px solid var(--line2);border-radius:5px;padding:6px 11px;cursor:pointer}
+button.tab[aria-pressed="true"]{background:var(--azure);border-color:var(--azure)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.cell{border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:var(--bg2)}
+.cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.cell .v{font-family:var(--disp);font-size:21px;font-weight:700;margin-top:2px}
+.cell .s{font-family:var(--mono);font-size:12px}
+.cell.yes{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;background:var(--panel2)}
+tr.ours td{font-weight:700;background:#3FA7FF14}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+figcaption{font-size:15px;margin-top:8px;max-width:72ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+ol.steps{padding-left:22px;max-width:70ch}
+ol.steps li{margin-bottom:10px}
+code{font-family:var(--mono);font-size:14px;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{font-family:var(--mono);font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.dl a{display:block;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:12px 14px;background:var(--raise)}
+.dl a:hover{border-color:var(--azure)}
+.dl a b{font-family:var(--disp);font-size:17px;display:block}
+.dl a span{font-family:var(--mono);font-size:12px}
+.honest{border:1px solid var(--gold);border-radius:8px;padding:12px 16px;background:#F5D33B0d;margin-top:18px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:20px 0;font-family:var(--mono);font-size:12px}
+
+/* legibility: every glyph renders white; colour lives only in marks */
+body, body *, h1, h2, h3, p, li, a, strong, em, code, th, td, .stat .v, .stat .k, .stat .u,
+.legend, .legend span, .cell .k, .cell .v, .cell .s, .ctl, figcaption { color:#FFFFFF !important; }
+svg text { fill:#FFFFFF !important; }
+button.tab[aria-pressed="true"] { color:#06121C !important; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Data science · time-series forecasting · South India</div>
+  <h1>Panchanga-Aware Forecaster</h1>
+  <p class="lede">Flower prices in South India jump on festival and temple days that follow the Moon, not the
+  Gregorian calendar, so they land on a different date every year. This project works out the panchangam
+  (tithi, nakshatra, Tamil month, festivals) straight from the positions of the Sun and Moon, for any date, past or
+  future. It then measures and forecasts the effect on <b>real government mandi prices</b> from 3 states.</p>
+  <div class="stats" id="stats"></div>
+  <nav class="jump">
+    <a href="#real">Real-data findings</a><a href="#lookup">Pick a date</a><a href="#pressure">2026–27 price calendar</a>
+    <a href="#backtest">7-day forecast test</a><a href="#how">How it works</a><a href="#download">Downloads</a><a href="#appendix">Appendix</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section id="real">
+  <h2>What real prices say</h2>
+  <p>These are daily state-average wholesale prices from <b>Agmarknet</b> (Government of India), downloaded through
+  CEDA, Ashoka University. Every rule and feature was fixed <em>before</em> looking at these prices.</p>
+  <div class="scroll"><table id="realData"></table></div>
+
+  <div class="card">
+    <div class="hd"><span class="t">Test 1 · Price on special days vs the local level</span><span class="hint">mean ± 95% bootstrap interval</span></div>
+    <div class="bd"><svg class="chart" id="esChart" viewBox="0 0 900 300" role="img" aria-label="Event study chart"></svg>
+      <div class="legend">
+        <span><i class="sw" style="border-color:var(--amber);border-top-width:10px"></i>Festival day or eve</span>
+        <span><i class="sw" style="border-color:var(--azure);border-top-width:10px"></i>Wedding-muhurtham eve (textbook rule)</span>
+        <span><i class="sw" style="border-color:var(--steel);border-top-width:10px"></i>Ordinary day</span>
+      </div></div>
+    <div class="note"><b>Festivals: a big, real effect.</b> Prices are about 25–31% above the local level, in all three states.
+      <b>Wedding-muhurtham days by the textbook rule: no effect</b> (the bars sit near zero, and the intervals cross zero). Real families pick
+      wedding dates from their own astrologer's almanac, and the simple rule does not capture that.</div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><span class="t">Panchanga-only days, missing from every holiday list</span><span class="hint">Welch t-test vs all other days</span></div>
+    <div class="bd scroll"><table id="pOnly"></table></div>
+    <div class="note">These days exist only in the lunar or solar calendar, so a Gregorian model cannot learn them.
+      With about 28 day types tested per series, treat single p-values near 0.05 as leads, not proof. The Karnataka
+      Amavasai-eve result (p = 0.001) survives a strict multiple-testing correction.</div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><span class="t">Test 2 · Forecast error on real prices</span><span class="ctl" id="rhCtl"></span></div>
+    <div class="bd scroll"><table id="realFc"></table></div>
+    <div class="note" id="realFcNote"></div>
+  </div>
+</section>
+
+<section id="lookup">
+  <h2>Pick a date</h2>
+  <p>Choose any day from 2024 to 2027. The panchangam is computed from astronomy, not copied from a printed calendar.
+  The price pressure uses only the effects measured on real prices. Where a real price was recorded that day, it is shown too.</p>
+  <div class="card">
+    <div class="hd"><span class="t">Panchangam + price pressure for one day</span><span class="hint">Chennai sunrise · Lahiri ayanamsa</span></div>
+    <div class="bd">
+      <div class="ctl"><label for="d">Date</label><input type="date" id="d" min="2024-01-01" max="2027-12-31" value="2026-11-07">
+        <button class="tab" id="nextP" aria-pressed="false">Next high-pressure day →</button></div>
+      <div class="day" id="dayout"></div>
+    </div>
+    <div class="note" id="daynote"></div>
+  </div>
+</section>
+
+<section id="pressure">
+  <h2>2026–27 price-pressure calendar</h2>
+  <p>This shows how far above its normal level the flower price is expected to be on each day, using only the
+  effects that were statistically significant on real prices (table below). An earlier calendar-only model tried to
+  forecast the price <em>level</em> years ahead. It failed on real data (175% error on 2023–25), so it was dropped.
+  Forecasting the extra pressure on special days is what the evidence supports.</p>
+  <div class="card">
+    <div class="hd"><span class="t">Expected price above normal, by day</span><span class="ctl" id="pcCtl"></span></div>
+    <div class="bd"><svg class="chart" id="pcChart" viewBox="0 0 900 300" role="img" aria-label="Price pressure chart"></svg>
+      <div class="scroll" style="margin-top:12px"><table id="pcList"></table></div></div>
+    <div class="note">Each bar is the sum of the measured effects that apply to that day. For example, a festival eve that is also
+      Amavasai gets both. Days with no bar are expected to trade at their normal level.</div>
+  </div>
+  <div class="card">
+    <div class="hd"><span class="t">Measured effects (all 3 series pooled)</span><span class="hint">OLS on deviation from local level · robust SE</span></div>
+    <div class="bd scroll"><table id="effTable"></table></div>
+    <div class="note">Only effects with p &lt; 0.05 ("used") feed the calendar. The others are shown so you can see what was tested.</div>
+  </div>
+</section>
+
+<section id="backtest">
+  <h2>7-day forecast test on real prices</h2>
+  <p>This is Karnataka rose, the longest real series. Each year from 2016 is forecast 7 days ahead by a model trained only on earlier years.
+  The orange dashed line is the same model given only Gregorian dates and the public-holiday list.</p>
+  <div class="card">
+    <div class="hd"><span class="t">Actual vs forecast, Rs/kg</span><span class="ctl" id="btCtl"></span></div>
+    <div class="bd">
+      <svg class="chart" id="btChart" viewBox="0 0 900 330" role="img" aria-label="Backtest chart"></svg>
+      <div class="legend">
+        <span><i class="sw" style="border-color:#fff"></i>Actual</span>
+        <span><i class="sw" style="border-color:var(--azure)"></i>PAF (ours)</span>
+        <span><i class="sw" style="border-color:var(--amber);border-top-style:dashed"></i>Gregorian + holidays</span>
+        <span><i class="sw" style="border-color:var(--gold);border-top-style:dotted"></i>Festival day or eve</span>
+      </div>
+    </div>
+    <div class="note" id="btNote"></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <figure><img src="img/fig1_drift.png" alt="Rule-based muhurtham days drift across Gregorian dates"><figcaption>Lunar days drift
+    across the Gregorian year. This plot shows rule-based muhurtham days, but festivals, Amavasai and Varalakshmi move the same way.
+    No Gregorian feature (month, day of year, holiday list) can learn them. The panchangam can.</figcaption></figure>
+  <ol class="steps" style="margin-top:22px">
+    <li><b>Astronomy engine.</b> It computes the Sun's and Moon's longitudes using a low-precision version of the Meeus series
+      (Moon accurate to about 0.01°). Subtracting the Lahiri ayanamsa gives sidereal positions. From those it gets the
+      tithi (Moon minus Sun, in 12° steps), the nakshatra (sidereal Moon, in 13°20′ steps), the Tamil solar month (sidereal Sun, in 30° steps) and the amanta
+      lunar month, including adhika (leap) months.</li>
+    <li><b>Festivals from rules, not lookup tables.</b> Deepavali = Ashvin Krishna Chaturdasi, Karthigai Deepam = Krittika
+      near the Karthigai full moon, and so on. Checked against 28 published Tamil Nadu dates:
+      <span id="valTxt"></span>.</li>
+    <li><b>Measured effects.</b> Each day's price is compared with the median of nearby days (±10). Day types are then
+      regressed on that deviation across all three real series.</li>
+    <li><b>Forecaster.</b> Gradient-boosted trees (HistGradientBoosting) predict the log price change to the target day.
+      They use recent prices (last price, 30- and 90-day medians, the same week last year) plus Gregorian, holiday-list
+      and panchanga features of the <em>target</em> date. Every test year is forecast by a model trained only on earlier data.</li>
+  </ol>
+  <div class="card"><div class="hd"><span class="t">Calendar check vs published dates</span><span class="hint">error in days</span></div>
+    <div class="bd scroll"><table id="valTable"></table></div></div>
+  <div class="honest"><b>Limits.</b> Agmarknet state averages have gaps: Kerala reports about 90 days a year, and the
+    Karnataka series has missing stretches. Moves of more than 1.2 log points from the local median are dropped as recording errors. The Tamil Nadu series
+    is only 16 months long, too short for any model to beat the last observed price. Festival dates are
+    exact or within one day of the published calendars.</div>
+</section>
+
+<section id="download">
+  <h2>Downloads</h2>
+  <div class="dl">
+    <a href="downloads/paf_real.joblib" download><b>paf_real.joblib</b><span>7-day model + measured effects, trained on real prices</span></a>
+    <a href="downloads/panchanga-forecast-src.zip" download><b>Source code (.zip)</b><span>Engine, experiments, predict.py, data</span></a>
+    <a href="downloads/real/karnataka_rose.csv" download><b>Real: Karnataka rose</b><span>Agmarknet via CEDA, Rs/quintal</span></a>
+    <a href="downloads/real/kerala_jasmine.csv" download><b>Real: Kerala jasmine</b><span>Agmarknet via CEDA, Rs/quintal</span></a>
+    <a href="downloads/real/tamilnadu_jasmine.csv" download><b>Real: Tamil Nadu jasmine</b><span>Agmarknet via CEDA, Rs/quintal</span></a>
+  </div>
+  <p style="margin-top:16px">Run it locally (Python 3.10+, scikit-learn 1.7):</p>
+<pre>unzip panchanga-forecast-src.zip && cd panchanga-forecast
+pip install numpy pandas scikit-learn joblib
+python predict.py 2026-11-07</pre>
+</section>
+
+<section id="appendix">
+  <h2>Appendix: simulation study</h2>
+  <p>Before the real data was downloaded, the method was built and stress-tested on a <b>simulated</b> Chennai jasmine market.
+  That market <em>assumed</em> weddings drive prices. The real data above did <b>not</b> confirm this assumption, so nothing
+  in this appendix is a real-world result. It is kept to show how the method was developed.</p>
+  <div class="card"><div class="hd"><span class="t">Simulated error by model and horizon</span>
+    <span class="ctl" id="hCtl"></span></div>
+    <div class="bd scroll"><table id="resTable"></table></div>
+    <div class="note" id="dmNote"></div></div>
+  <div class="grid2">
+    <figure><img src="img/fig4_robust.png" alt="Robustness chart (simulation)"><figcaption><b>Simulation only.</b> Gain over the holiday-list
+      model when the market ignores part of the rule's muhurtham days.</figcaption></figure>
+    <figure><img src="img/fig5_importance.png" alt="Feature importance (simulation)"><figcaption><b>Simulation only.</b> Feature importance in the
+      simulated market, where weddings were built in on purpose.</figcaption></figure>
+  </div>
+  <p style="margin-top:14px"><a href="downloads/jasmine_synthetic.csv" download>Download the simulated price series (CSV)</a></p>
+</section>
+</main>
+<footer><div class="wrap">Panchanga-Aware Forecaster · calendar engine and models built 2026 · price data: Agmarknet (Government of India) via CEDA, Ashoka University</div></footer>
+
+<script>
+const TITHI=["Prathamai","Dvitiyai","Tritiyai","Chaturthi","Panchami","Shashti","Saptami","Ashtami","Navami","Dasami","Ekadasi","Dvadasi","Trayodasi","Chaturdasi"];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt=n=>"Rs "+Math.round(n).toLocaleString("en-IN");
+const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
+const pv=p=>p<0.001?"&lt;0.001":p.toFixed(3);
+const SER=["tamilnadu_jasmine","kerala_jasmine","karnataka_rose"];
+let D,R;
+
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("real.json").then(r=>r.json())])
+  .then(([d,r])=>{D=d;R=r;init();})
+  .catch(e=>{document.getElementById("stats").innerHTML='<div class="stat"><div class="k">Error</div><div class="v">Data did not load</div><div class="u">Please refresh the page.</div></div>';});
+
+function tithiName(t){ if(t===15) return "Pournami"; if(t===30) return "Amavasai"; return TITHI[(t-1)%15]; }
+function paksha(t){ return t<=15 ? "Valarpirai (waxing)" : "Theipirai (waning)"; }
+function esGroup(s,g){ return R.real[s].event_study.find(x=>x.group===g); }
+function bk(s,flag,kind){ return R.breakdown[s].find(x=>x.flag===flag&&x.kind===kind); }
+
+function init(){
+  D.calIdx={}; D.calendar.rows.forEach((r,i)=>D.calIdx[r[0]]=i);
+  D.upIdx={}; D.uplift.dates.forEach((x,i)=>D.upIdx[x]=i);
+  stats(); realSection(); lookup(); effTable(); valTable();
+  selectors("pcCtl",["2026","2027"],true,(y,m)=>drawPressure(y,m),"2026",0);
+  btSelectors();
+  selectors("rhCtl",["3-day","7-day"],false,h=>realFc(parseInt(h)),"7-day");
+  selectors("hCtl",["1-day","3-day","7-day"],false,h=>simTable(parseInt(h)),"3-day");
+  document.getElementById("d").addEventListener("input",lookup);
+  document.getElementById("nextP").addEventListener("click",()=>{
+    const el=document.getElementById("d"); let i=D.upIdx[el.value]; if(i===undefined) i=-1;
+    for(let j=i+1;j<D.uplift.dates.length;j++){ if(D.uplift.pct[j]>=15){ el.value=D.uplift.dates[j]; lookup(); return; } }
+    document.getElementById("daynote").textContent="No more high-pressure days before the end of 2027.";
+  });
+}
+
+function stats(){
+  const fe=SER.map(s=>esGroup(s,"Festival / eve").mean_pct);
+  const k=R.real.karnataka_rose.forecast[7];
+  const va=[bk("kerala_jasmine","varalakshmi","eve").pct,bk("karnataka_rose","varalakshmi","day").pct];
+  const tiles=[
+    ["Festival days, real prices","+"+Math.min(...fe).toFixed(0)+"–"+Math.max(...fe).toFixed(0)+"%","above the local level, in all 3 states (p&lt;0.01)",true],
+    ["Karnataka rose, 7-day error",k.models.PAF.MAPE.toFixed(1)+"%","vs "+k.models["G+H"].MAPE.toFixed(1)+"% Gregorian + holidays (DM p "+pv(k.dm_p)+")"],
+    ["Varalakshmi Vratham","+"+Math.min(...va).toFixed(0)+"–"+Math.max(...va).toFixed(0)+"%","not on any holiday list (Kerala, Karnataka)"],
+    ["Calendar accuracy",(100*D.validation.within1).toFixed(0)+"%","of "+D.validation.n+" published festival dates within ±1 day ("+(100*D.validation.exact).toFixed(0)+"% exact)"],
+  ];
+  document.getElementById("stats").innerHTML=tiles.map(t=>`<div class="stat${t[3]?" hi":""}"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="u">${t[2]}</div></div>`).join("");
+}
+
+function realSection(){
+  document.getElementById("realData").innerHTML="<tr><th>Series</th><th>Days with a price</th><th>From</th><th>To</th><th>Median price</th></tr>"+
+    SER.map(s=>{const r=R.real[s];return `<tr><td>${r.label}</td><td>${r.n_days.toLocaleString("en-IN")}</td><td>${r.start}</td><td>${r.end}</td><td>${fmt(r.median_price)}/kg</td></tr>`;}).join("");
+  const groups=[["Festival / eve","#FF9F35"],["Muhurtham eve","#3FA7FF"],["Ordinary day","#4A6076"]];
+  const W=900,H=300,L=56,B=46,T=16,lo=-10,hi=60, y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g="";
+  for(let v=lo;v<=hi;v+=10){ g+=`<line x1="${L}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"#FFFFFF":"#25323F"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11">${v>0?"+":""}${v}%</text>`; }
+  const gw=(W-L-20)/3;
+  SER.forEach((s,si)=>{
+    const x0=L+10+si*gw;
+    g+=`<text x="${x0+gw/2-10}" y="${H-B+30}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12">${R.real[s].label}</text>`;
+    groups.forEach(([name,col],gi)=>{
+      const e=esGroup(s,name); if(!e) return;
+      const bw=gw/4.2, x=x0+gi*(bw+8), top=y(Math.max(0,e.mean_pct)), bot=y(Math.min(0,e.mean_pct));
+      g+=`<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(1,bot-top)}" fill="${col}" stroke="#FFFFFF" stroke-width=".6"/>`;
+      g+=`<line x1="${x+bw/2}" x2="${x+bw/2}" y1="${y(e.hi_pct)}" y2="${y(e.lo_pct)}" stroke="#FFFFFF" stroke-width="1.2"/>`;
+      g+=`<text x="${x+bw/2}" y="${y(Math.max(e.hi_pct,0))-6}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11">${pct(e.mean_pct)}</text>`;
+    });
+  });
+  document.getElementById("esChart").innerHTML=g;
+  const want=[["varalakshmi","Varalakshmi Vratham"],["aadi_friday","Aadi Friday"],["amavasai","Amavasai"],["pradosham","Pradosham"],["aadi_perukku","Aadi Perukku"],["karthigai_deepam","Karthigai Deepam"]];
+  let rows="";
+  want.forEach(([f,lab])=>["eve","day"].forEach(k=>{
+    const cells=SER.map(s=>{const b=bk(s,f,k); return b?`${pct(b.pct)} (n=${b.n}, p=${pv(b.p)})`:"–";});
+    if(cells.every(c=>c==="–")) return;
+    rows+=`<tr><td>${lab} · ${k}</td>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+  }));
+  document.getElementById("pOnly").innerHTML="<tr><th>Day</th>"+SER.map(s=>`<th>${R.real[s].label}</th>`).join("")+"</tr>"+rows;
+}
+
+function realFc(h){
+  const names={"Last price":"Last observed price","G+H":"Gregorian + holiday list","PAF":"PAF (ours)","PAF - muhurtham":"PAF without muhurtham"};
+  let html="<tr><th>Series</th>"+Object.values(names).map(n=>`<th>${n}</th>`).join("")+"<th>PAF vs G+H (DM p)</th><th>Test days</th></tr>";
+  SER.forEach(s=>{ const f=R.real[s].forecast[h], m=f.models, best=Math.min(...Object.keys(names).map(k=>m[k].MAPE));
+    html+=`<tr><td>${R.real[s].label}</td>`+Object.keys(names).map(k=>`<td>${m[k].MAPE===best?"<b>":""}${m[k].MAPE.toFixed(1)}%${m[k].MAPE===best?" (best)</b>":""}</td>`).join("")+
+      `<td>${pv(f.dm_p)}</td><td>${m.PAF.n}</td></tr>`; });
+  document.getElementById("realFc").innerHTML=html;
+  const k=R.real.karnataka_rose.forecast[h].models;
+  document.getElementById("realFcNote").innerHTML=`MAPE, lower is better. Each year (each month for Tamil Nadu) is forecast by a model trained only on earlier data.
+    On the longest series, <b>Karnataka rose</b>, the panchanga features cut error from ${k["G+H"].MAPE.toFixed(1)}% to ${k.PAF.MAPE.toFixed(1)}%
+    (${(100*(k["G+H"].MAPE-k.PAF.MAPE)/k["G+H"].MAPE).toFixed(0)}% lower). Removing the muhurtham features changes almost nothing, so the gain comes from festival and lunar-day features.
+    On Tamil Nadu's 16 months of data, every model loses to simply repeating the last price.`;
+}
+
+function lookup(){
+  const v=document.getElementById("d").value, i=D.calIdx[v], out=document.getElementById("dayout"), note=document.getElementById("daynote");
+  if(i===undefined){ out.innerHTML=""; note.textContent="Pick a date between 1 January 2024 and 31 December 2027."; return; }
+  const [date,t,nak,tm,lm,mu,mpi,fest]=D.calendar.rows[i];
+  const dt=new Date(date+"T00:00:00");
+  const ui=D.upIdx[date], up=D.uplift.pct[ui], why=D.uplift.why[ui];
+  const lunarDays=["Pournami","Amavasai","Pradosham","Ekadasi"];
+  const festShown=fest.filter(f=>!lunarDays.includes(f));
+  const nextRow=D.calendar.rows[i+1], tomorrow=nextRow?nextRow[7].filter(f=>!lunarDays.includes(f)):[];
+  const festText=festShown.length?festShown.join(", "):(tomorrow.length?"Eve of "+tomorrow.join(", "):"None");
+  const lunarText=fest.filter(f=>lunarDays.includes(f));
+  const cells=[
+    ["Weekday",dt.toLocaleDateString("en-IN",{weekday:"long"}),dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})],
+    ["Tithi",tithiName(t),paksha(t)+" · tithi "+t+" of 30"],
+    ["Nakshatra",nak,"Moon's star at sunrise"],
+    ["Tamil month",tm,lm?("lunar month: "+lm):""],
+    ["Festival / vratham",festText,lunarText.length?("also "+lunarText.join(", ")):"computed from the panchangam"],
+    ["Price pressure",up>0?pct(up):"Normal",up>0?why.join(" + "):"no significant effect applies",up>=15],
+  ];
+  const r=D.observed.karnataka_rose[date], j=D.observed.tamilnadu_jasmine[date];
+  if(r!==undefined) cells.push(["Real price recorded",fmt(r)+"/kg","Karnataka rose, Agmarknet"]);
+  if(j!==undefined) cells.push(["Real price recorded",fmt(j)+"/kg","Tamil Nadu jasmine, Agmarknet"]);
+  out.innerHTML=cells.map(c=>`<div class="cell${c[3]?" yes":""}"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join("");
+  note.textContent = up>0 ? `On this day flower prices are expected to be about ${pct(up)} above their normal level, based on effects measured on real Agmarknet prices.`
+    : "No measured effect applies to this day, so prices are expected to follow their normal level.";
+}
+
+function selectors(id,years,withMonth,cb,def,defMonth){
+  const el=document.getElementById(id);
+  el.innerHTML=`<select aria-label="choose">${years.map(y=>`<option${y===def?" selected":""}>${y}</option>`).join("")}</select>`+
+    (withMonth?`<select aria-label="month">${["Whole year"].concat(MON).map((m,i)=>`<option value="${i}"${i===defMonth?" selected":""}>${m}</option>`).join("")}</select>`:"");
+  const s=el.querySelectorAll("select");
+  const go=()=>cb(s[0].value, s[1]?parseInt(s[1].value):0);
+  s.forEach(x=>x.addEventListener("change",go)); go();
+}
+// Backtest: only offer months that have real recorded prices (Agmarknet has gaps).
+function btSelectors(){
+  const el=document.getElementById("btCtl"), B=D.backtest_real, have={};
+  const cnt={}; B.dates.forEach(d=>{ const k=d.slice(0,7); cnt[k]=(cnt[k]||0)+1; });
+  Object.entries(cnt).forEach(([k,c])=>{ if(c<2) return; const y=k.slice(0,4), m=parseInt(k.slice(5,7)); (have[y]=have[y]||new Set()).add(m); });
+  const yrs=Object.keys(have).sort();
+  el.innerHTML=`<select aria-label="year">${yrs.map(y=>`<option${y===yrs[yrs.length-1]?" selected":""}>${y}</option>`).join("")}</select><select aria-label="month"></select>`;
+  const [sy,sm]=el.querySelectorAll("select");
+  const fillMonths=()=>{ const ms=[...have[sy.value]].sort((a,b)=>a-b);
+    sm.innerHTML=`<option value="0">Whole year</option>`+ms.map(m=>`<option value="${m}">${MON[m-1]}</option>`).join(""); };
+  const go=()=>drawBacktest(sy.value,parseInt(sm.value));
+  sy.addEventListener("change",()=>{ fillMonths(); go(); }); sm.addEventListener("change",go);
+  fillMonths(); go();
+}
+function sliceDates(dates,year,month){ const idx=[]; dates.forEach((d,i)=>{ if(d.startsWith(year)&&(!month||parseInt(d.slice(5,7))===month)) idx.push(i); }); return idx; }
+
+function drawPressure(year,month){
+  const U=D.uplift, idx=sliceDates(U.dates,year,month), W=900,H=300,L=56,Rr=14,T=14,B=40;
+  const vals=idx.map(i=>U.pct[i]), hi=Math.max(50,...vals), n=idx.length;
+  const x=i=>L+(W-L-Rr)*(i+0.5)/n, y=v=>T+(H-T-B)*(1-v/hi), bw=Math.max(1,(W-L-Rr)/n*0.8);
+  let g="";
+  for(let v=0;v<=hi;v+=10){ g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#25323F"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11">+${v}%</text>`; }
+  idx.forEach((ix,k)=>{ const v=U.pct[ix]; if(v>0) g+=`<rect x="${x(k)-bw/2}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" fill="${v>=15?"#FF9F35":"#3FA7FF"}"/>`; });
+  const step=n>100?null:Math.max(1,Math.round(n/10));
+  if(step) idx.forEach((ix,k)=>{ if(k%step===0) g+=`<text x="${x(k)}" y="${H-B+18}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11">${U.dates[ix].slice(8,10)} ${MON[parseInt(U.dates[ix].slice(5,7))-1]}</text>`; });
+  else for(let m=0;m<12;m++){ const k=idx.findIndex(ix=>parseInt(U.dates[ix].slice(5,7))===m+1); if(k>=0) g+=`<text x="${x(k)+12}" y="${H-B+18}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11">${MON[m]}</text>`; }
+  g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" stroke="#FFFFFF"/>`;
+  document.getElementById("pcChart").innerHTML=g;
+  const top=idx.filter(i=>U.pct[i]>0).sort((a,b)=>U.pct[b]-U.pct[a]).slice(0,month?31:15).sort((a,b)=>a-b);
+  document.getElementById("pcList").innerHTML="<tr><th>Date</th><th>Expected above normal</th><th style=\"text-align:left\">Why</th></tr>"+
+    (top.length?top.map(i=>{const d=new Date(U.dates[i]+"T00:00:00");return `<tr><td>${d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</td><td>${pct(U.pct[i])}</td><td style="text-align:left">${U.why[i].join(" + ")}</td></tr>`;}).join(""):`<tr><td colspan="3">No special days in this period.</td></tr>`);
+}
+
+function effTable(){
+  document.getElementById("effTable").innerHTML="<tr><th>Day type</th><th>Effect</th><th>95% interval</th><th>p-value</th><th>Days seen</th><th>Used</th></tr>"+
+    D.effects.map(e=>`<tr><td>${e.day}</td><td>${pct(e.pct)}</td><td>${pct(e.lo)} to ${pct(e.hi)}</td><td>${pv(e.p)}</td><td>${e.n}</td><td>${e.used?"<b>yes</b>":"no"}</td></tr>`).join("");
+}
+
+function lineChart(svg,dates,series,markers){
+  const W=900,H=330,L=64,Rr=14,T=14,B=40;
+  let lo=Infinity,hi=-Infinity; series.forEach(s=>s.y.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);}));
+  const pad=(hi-lo)*0.08||1; lo=Math.max(0,lo-pad); hi=hi+pad;
+  const n=dates.length, x=i=>L+(W-L-Rr)*(n<2?0.5:i/(n-1)), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g="";
+  for(let k=0;k<=5;k++){ const v=lo+(hi-lo)*k/5; g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#25323F"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11">${Math.round(v).toLocaleString("en-IN")}</text>`; }
+  const step=Math.max(1,Math.round(n/8));
+  dates.forEach((d,i)=>{ if(i%step===0) g+=`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11">${d.slice(8,10)} ${MON[parseInt(d.slice(5,7))-1]}</text>`; });
+  (markers||[]).forEach(i=>{ g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="#F5D33B" stroke-dasharray="2 3"/>`; });
+  series.forEach(s=>{ g+=`<polyline fill="none" stroke="${s.color}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linejoin="round" points="${s.y.map((v,i)=>`${x(i)},${y(v)}`).join(" ")}"/>`;
+    if(n<=40) s.y.forEach((v,i)=>{ g+=`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.color}"/>`; }); });
+  g+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="#35485E"/><line x1="${L}" x2="${W-Rr}" y1="${H-B}" y2="${H-B}" stroke="#35485E"/>`;
+  svg.innerHTML=g;
+}
+
+function drawBacktest(year,month){
+  const B=D.backtest_real, idx=sliceDates(B.dates,year,month), dates=idx.map(i=>B.dates[i]);
+  const svg=document.getElementById("btChart"), note=document.getElementById("btNote");
+  if(idx.length<2){ svg.innerHTML=`<text x="450" y="160" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="14">No real prices were recorded in this period. Pick another month.</text>`; note.textContent="Agmarknet has gaps. This month has fewer than 2 recorded days."; return; }
+  const marks=[]; idx.forEach((i,j)=>{ if(B.fest[i]) marks.push(j); });
+  lineChart(svg,dates,[{y:idx.map(i=>B.actual[i]),color:"#FFFFFF",w:2},{y:idx.map(i=>B.gh[i]),color:"#FF9F35",dash:"6 4",w:1.6},{y:idx.map(i=>B.paf[i]),color:"#3FA7FF",w:2}],marks);
+  const ape=(p,a)=>Math.abs(p-a)/a; let ep=0,eg=0; idx.forEach(i=>{ ep+=ape(B.paf[i],B.actual[i]); eg+=ape(B.gh[i],B.actual[i]); });
+  note.innerHTML=`${idx.length} recorded days in this view (gaps are days Agmarknet has no price). Error here: PAF ${(100*ep/idx.length).toFixed(1)}% vs Gregorian + holidays ${(100*eg/idx.length).toFixed(1)}%.
+    Over all ${B.dates.length.toLocaleString("en-IN")} test days (2016–2025): PAF ${B.mape.PAF.toFixed(1)}%, Gregorian + holidays ${B.mape["G+H"].toFixed(1)}%, last price ${B.mape["Last price"].toFixed(1)}%.`;
+}
+
+function simTable(h){
+  const names={"SN":"Seasonal naive","G":"Gregorian (G)","G+H":"G + holiday list","PAF":"PAF","PAF - muhurtham":"PAF without muhurtham block","PAF - lunar/tithi":"PAF without tithi / lunar","PAF - holiday list":"PAF without holiday list","Muhurtham only (G+M)":"G + muhurtham only"};
+  const rows=D.summary.filter(r=>r.h===h), pm=(m,s)=>m.toFixed(2)+" ± "+s.toFixed(2);
+  document.getElementById("resTable").innerHTML="<tr><th>Model (simulated market)</th><th>MAPE %</th><th>Event-day MAPE %</th><th>Spike F1 %</th></tr>"+
+    Object.keys(names).map(k=>{ const r=rows.find(x=>x.model===k); if(!r) return ""; return `<tr class="${k==="PAF"?"ours":""}"><td>${names[k]}</td><td>${pm(r.MAPE_mean,r.MAPE_std)}</td><td>${pm(r.MAPE_event_mean,r.MAPE_event_std)}</td><td>${pm(r.spike_F1_mean,r.spike_F1_std)}</td></tr>`; }).join("");
+  document.getElementById("dmNote").textContent=`Simulation only: mean ± sd over 5 simulated markets. Diebold–Mariano test, PAF vs G + holiday list: mean statistic ${D.dm.mean_stat_vs_GH.toFixed(2)}, largest p-value ${D.dm.max_p_vs_GH<0.001?"below 0.001":D.dm.max_p_vs_GH.toFixed(3)}.`;
+}
+
+function valTable(){
+  const V=D.validation;
+  document.getElementById("valTxt").textContent=`${(100*V.exact).toFixed(0)}% match exactly and ${(100*V.within1).toFixed(0)}% are within one day`;
+  const lab=s=>s.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  document.getElementById("valTable").innerHTML="<tr><th>Festival</th><th>Published</th><th>Computed</th><th>Error</th></tr>"+
+    V.rows.map(r=>`<tr><td>${lab(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]==="0"?"exact":(r[3]>0?"+":"")+r[3]+" day"}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
