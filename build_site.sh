@@ -29,7 +29,8 @@ json.dump({"real": r, "breakdown": json.load(open("results/real_breakdown.json")
 PY
 rm -f site/downloads/panchanga-forecast-src.zip
 (cd .. && zip -qr panchanga-forecast/site/downloads/panchanga-forecast-src.zip \
-   panchanga-forecast/src panchanga-forecast/predict.py panchanga-forecast/README.md \
+   panchanga-forecast/src panchanga-forecast/tests panchanga-forecast/predict.py panchanga-forecast/README.md \
+   panchanga-forecast/CHANGELOG.md panchanga-forecast/requirements.txt \
    panchanga-forecast/build_site.sh panchanga-forecast/models/paf_real.joblib panchanga-forecast/data \
    -x '*/__pycache__/*')
 echo "site ready: $(du -sh site | cut -f1)"

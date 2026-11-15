@@ -456,7 +456,8 @@ function effTable(){
   if(hasQ){ const u=D.effects.filter(e=>e.used), s=u.filter(e=>e.survives_fdr);
     document.getElementById("fdrNote").innerHTML=`Because ${D.effects.length} day types were tested at once, some p &lt; 0.05 results could be luck.
       The Benjamini–Hochberg correction (q-value) controls that: <b>${s.length} of the ${u.length} used effects</b> still pass at q &lt; 0.05`+
-      (s.length<u.length?` (${u.filter(e=>!e.survives_fdr).map(e=>e.day).join(", ")} do not, so treat them as weaker evidence).`:".");
+      (s.length<u.length?(()=>{const w=u.filter(e=>!e.survives_fdr).map(e=>e.day);
+        return ` (${w.join(", ")} ${w.length>1?"do":"does"} not, so treat ${w.length>1?"them":"it"} as weaker evidence).`;})():".");
   }
 }
 
