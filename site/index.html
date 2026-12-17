@@ -23,7 +23,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 80px}
 header.top{border-bottom:1px solid var(--line);background:var(--bg2)}
 header.top .wrap{padding-top:44px;padding-bottom:34px}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
 h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.01em;text-wrap:balance;margin:0}
 h1{font-size:clamp(34px,6vw,54px);line-height:1.02;margin:10px 0 14px}
 h2{font-size:28px;margin:0 0 10px}
@@ -31,33 +30,43 @@ h3{font-size:19px;margin:0 0 6px}
 p{max-width:66ch;margin:0 0 14px}
 section{padding-top:52px}
 .lede{font-size:19px}
-nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
-nav.jump a{font-family:var(--mono);font-size:12px;text-decoration:none;border:1px solid var(--line2);
-  padding:5px 10px;border-radius:4px;background:var(--raise)}
-nav.jump a:hover{border-color:var(--azure)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
-.stat{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px}
-.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+nav.jump{display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:24px}
+nav.jump a{font-family:var(--mono);font-size:13px;padding:8px 0;text-underline-offset:4px;text-decoration-color:var(--line2)}
+nav.jump a:hover{text-decoration-color:var(--gold)}
+/* signature: a moon phase for each day */
+.striph{font-size:19px;margin:24px 0 8px}
+.strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+@media (max-width:760px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.strip button{width:100%;height:100%;display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 2px;cursor:pointer;
+  font:12px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;transition:border-color .15s ease-out}
+.strip button.mark{border-top:3px solid var(--gold)}
+.strip button:hover{border-color:var(--azure)}
+.strip b{font-size:17px}
+.strip svg{width:20px;height:20px}
+.stripkey{font-family:var(--mono);font-size:12px;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-top:32px}
+.stat{border-top:1px solid var(--line2);padding-top:12px}
+.stat .k{font-family:var(--mono);font-size:12px}
 .stat .v{font-family:var(--mono);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
-.stat .u{font-family:var(--mono);font-size:11px}
-.stat.hi{border-color:var(--azure);box-shadow:inset 3px 0 0 var(--azure)}
+.stat .u{font-family:var(--mono);font-size:12px}
+.stat.hi{border-top:2px solid var(--gold)}
 .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:18px 0;overflow:hidden}
 .card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   background:var(--panel2);border-bottom:1px solid var(--line);padding:10px 16px}
-.card .hd .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+.card .hd .t{font-family:var(--disp);font-weight:800;font-size:17px}
 .card .hd .hint{font-family:var(--mono);font-size:11px}
 .card .bd{padding:18px 16px}
 .card .note{border-top:1px solid var(--line);background:#ffffff05;padding:10px 16px;font-size:15px}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px}
 input[type=date],select{font-family:var(--mono);font-size:14px;background:var(--bg2);color:#fff;
   border:1px solid var(--line2);border-radius:5px;padding:7px 9px}
-button.tab{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+button.tab{font-family:var(--disp);font-weight:700;font-size:14px;min-height:36px;
   background:var(--raise);border:1px solid var(--line2);border-radius:5px;padding:6px 11px;cursor:pointer}
 button.tab[aria-pressed="true"]{background:var(--azure);border-color:var(--azure)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .day{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
 .cell{border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:var(--bg2)}
-.cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.cell .k{font-family:var(--mono);font-size:11px;}
 .cell .v{font-family:var(--disp);font-size:21px;font-weight:700;margin-top:2px}
 .cell .s{font-family:var(--mono);font-size:12px}
 .cell.yes{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
@@ -93,16 +102,29 @@ body, body *, h1, h2, h3, p, li, a, strong, em, code, th, td, .stat .v, .stat .k
 .legend, .legend span, .cell .k, .cell .v, .cell .s, .ctl, figcaption { color:#FFFFFF !important; }
 svg text { fill:#FFFFFF !important; }
 button.tab[aria-pressed="true"] { color:#06121C !important; }
+/* 3D: days flip in once, tilt on hover, moons turn */
+.strip li{perspective:600px}
+.strip button{transition:transform .2s ease-out,border-color .15s ease-out}
+@media (prefers-reduced-motion:no-preference){
+  .strip button{animation:day-in .6s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--i)*45ms)}
+  .strip button:hover,.strip button:focus-visible{transform:rotateX(10deg) translateY(-4px) scale(1.04)}
+  .strip svg{animation:turn .9s ease-out backwards;animation-delay:calc(var(--i)*45ms)}
+  .strip button:hover svg{animation:spin .7s ease-in-out}
+}
+@keyframes day-in{from{opacity:0;transform:rotateY(-90deg)}}
+@keyframes turn{from{transform:perspective(100px) rotateY(180deg)}}
+@keyframes spin{to{transform:perspective(100px) rotateY(360deg)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="eyebrow">Data science · time-series forecasting · South India</div>
   <h1>Panchanga-Aware Forecaster</h1>
-  <p class="lede">Flower prices in South India jump on festival and temple days that follow the Moon, not the
-  Gregorian calendar, so they land on a different date every year. This project works out the panchangam
-  (tithi, nakshatra, Tamil month, festivals) straight from the positions of the Sun and Moon, for any date, past or
-  future. It then measures and forecasts the effect on <b>real government mandi prices</b> from 3 states.</p>
+  <p class="lede">Flower prices in South India jump on festival and temple days that follow the Moon, so they land on a
+  different date every year. This forecaster works out the panchangam for any date and measures the effect on
+  <b>real government mandi prices</b> from 3 states.</p>
+  <h2 class="striph">The next 14 days</h2>
+  <ol class="strip" id="strip"></ol>
+  <p class="stripkey">Gold edge: festival or lunar day · % is the expected price above normal · select a day for details</p>
   <div class="stats" id="stats"></div>
   <nav class="jump">
     <a href="#real">Real-data findings</a><a href="#soon">Next 14 days</a><a href="#lookup">Pick a date</a><a href="#pressure">2026–30 price calendar</a>
@@ -461,20 +483,29 @@ function effTable(){
   }
 }
 
+function moon(t){ // t = tithi 1..30
+  const f=t<=15?t/30:1-t/30, c=Math.cos(2*Math.PI*f);
+  return `<svg viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" fill="#25323F"/><path transform="scale(${t<=15?1:-1},1)" fill="#F5D33B" d="M0-10A10 10 0 0 1 0 10A${(Math.abs(c)*10).toFixed(2)} 10 0 0 ${c>0?0:1} 0-10Z"/></svg>`;
+}
+function goDay(date){ document.getElementById("d").value=date; lookup(); document.getElementById("lookup").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 function soon(){
   const today=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const start=iso(today), i0=D.calIdx[start], tbl=document.getElementById("soonTable"), note=document.getElementById("soonNote");
   document.getElementById("soonHint").textContent="from "+today.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
   if(i0===undefined){ tbl.innerHTML=""; note.textContent="Today's date is outside 2024–2030, so this view is empty. Use Pick a date below."; return; }
-  const lunarDays=["Pournami","Amavasai","Pradosham","Ekadasi"]; let rows="", hiN=0;
+  const lunarDays=["Pournami","Amavasai","Pradosham","Ekadasi"]; let rows="", strip="", hiN=0;
   for(let i=i0;i<Math.min(i0+14,D.calendar.rows.length);i++){
     const [date,t,nak,tm,lm,mu,mpi,fest]=D.calendar.rows[i], ui=D.upIdx[date], up=D.uplift.pct[ui], why=D.uplift.why[ui];
     const dt=new Date(date+"T00:00:00"), f=fest.filter(x=>!lunarDays.includes(x)), l=fest.filter(x=>lunarDays.includes(x));
     if(up>=15) hiN++;
+    const names=f.concat(l).join(", "), press=up>0?pct(up):"Normal";
+    strip+=`<li style="--i:${i-i0}"><button type="button" class="${names?"mark":""}" data-d="${date}" title="${names||tithiName(t)}" aria-label="${dt.toDateString()}, ${tithiName(t)}${names?", "+names:""}, price ${press}"><span>${dt.toLocaleDateString("en-IN",{weekday:"short"})}</span><b>${dt.getDate()}</b>${moon(t)}<span>${up>0?"+"+Math.round(up)+"%":"–"}</span></button></li>`;
     rows+=`<tr${up>=15?' class="ours"':""}><td><a href="#date=${date}" data-d="${date}">${dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</a></td><td>${tithiName(t)}</td><td>${nak}</td><td style="text-align:left">${f.concat(l).join(", ")||"–"}</td><td>${up>0?pct(up):"Normal"}</td><td style="text-align:left">${up>0?why.join(" + "):""}</td></tr>`;
   }
   tbl.innerHTML="<tr><th>Date</th><th>Tithi</th><th>Nakshatra</th><th style=\"text-align:left\">Festival / lunar day</th><th>Price pressure</th><th style=\"text-align:left\">Why</th></tr>"+rows;
-  tbl.querySelectorAll("a[data-d]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("d").value=a.dataset.d;lookup();document.getElementById("lookup").scrollIntoView({behavior:"smooth"});}));
+  tbl.querySelectorAll("a[data-d]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();goDay(a.dataset.d);}));
+  document.getElementById("strip").innerHTML=strip;
+  document.querySelectorAll("#strip button").forEach(b=>b.addEventListener("click",()=>goDay(b.dataset.d)));
   note.innerHTML=hiN?`<b>${hiN} high-pressure day${hiN>1?"s":""}</b> (+15% or more, bold rows) in the next two weeks. Click a date for its full panchangam.`
     :"No high-pressure days in the next two weeks. Click a date for its full panchangam.";
 }
